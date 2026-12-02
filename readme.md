@@ -44,9 +44,11 @@ BM25 supera a TF-IDF en NDCG@10 (+0.0366; prueba de signos p = 0.0012); P@10 y R
 ## Estructura
 
 ```
-examen1bim.ipynb   Cuaderno del examen (ejecutado)
-servicio/          Servicio FastAPI desplegado en Vercel (código, corpus y configuración)
-resultados/        Métricas de test (JSON y CSV por consulta)
+examen1bim.ipynb            Cuaderno del examen (ejecutado)
+pipelines_haystack.ipynb    Cuaderno de pipelines para SciFact y NFCorpus (ejecutado)
+requirements-pipelines.txt  Dependencias fijadas del cuaderno de pipelines
+servicio/                   Servicio FastAPI desplegado en Vercel (código, corpus y configuración)
+resultados/                 Métricas de test (JSON y CSV por consulta)
 ```
 
 ## Reproducir
@@ -62,3 +64,18 @@ python -m jupyter nbconvert --to notebook --execute --inplace examen1bim.ipynb
 ```
 
 La primera ejecución descarga SciFact y las stopwords de NLTK (necesita conexión). Para levantar solo el servicio en local: `cd servicio` y `python -m uvicorn app:app --port 8000`.
+
+## Pipelines de Haystack
+
+[`pipelines_haystack.ipynb`](pipelines_haystack.ipynb) reutiliza el preprocesamiento, el índice invertido y los modelos del examen. Evalúa TF-IDF y BM25 con los qrels de `test` de SciFact y NFCorpus y comprueba que SciFact reproduce las métricas entregadas.
+
+Desde la raíz del repositorio, con Python 3.12 y PowerShell:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-pipelines.txt
+$env:RI_DATOS = Join-Path $PWD "datos"
+.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute --inplace pipelines_haystack.ipynb
+```
+
+Si ya tienes los datos, apunta `RI_DATOS` a la carpeta que contiene `BeIR__scifact`, `BeIR__scifact-qrels`, `BeIR__nfcorpus` y `BeIR__nfcorpus-qrels`. Solo la descarga de los archivos que falten requiere conexión.
